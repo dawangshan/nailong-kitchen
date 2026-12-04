@@ -93,20 +93,20 @@ function showOverlay(ctx, W, H, state, score, t) {
     ctx.fillStyle = '#fff'; ctx.font = 'bold 40px sans-serif';
     ctx.fillText('🍳 奶龙厨房', W/2, H/2 - 40);
     ctx.font = '20px sans-serif';
-    ctx.fillText('按 空格 开始这一关', W/2, H/2 + 10);
+    ctx.fillText('按 空格（手机点下方按钮）开始这一关', W/2, H/2 + 10);
     ctx.fillText('←↑→↓ / WASD 移动，空格 取食材 / 出餐', W/2, H/2 + 45);
   } else if (state === 'won') {
     ctx.fillStyle = '#ffe97a'; ctx.font = 'bold 44px sans-serif';
     ctx.fillText('🎉 闯关成功！', W/2, H/2 - 40);
     ctx.fillStyle = '#fff'; ctx.font = '22px sans-serif';
     ctx.fillText('最终得分：' + score, W/2, H/2);
-    ctx.fillText('按 R 重玩本关', W/2, H/2 + 40);
+    ctx.fillText('按 R（手机点 ↻）重玩本关', W/2, H/2 + 40);
   } else if (state === 'lost') {
     ctx.fillStyle = '#ff9c8f'; ctx.font = 'bold 44px sans-serif';
     ctx.fillText('😿 时间到！', W/2, H/2 - 40);
     ctx.fillStyle = '#fff'; ctx.font = '22px sans-serif';
     ctx.fillText('得分：' + score + '，差一点点，再来一次！', W/2, H/2);
-    ctx.fillText('按 R 重来', W/2, H/2 + 40);
+    ctx.fillText('按 R（手机点 ↻）重来', W/2, H/2 + 40);
   }
   ctx.restore();
 }
@@ -120,4 +120,73 @@ function makeInput() {
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
   return keys;
+}
+
+// 移动端触屏虚拟按键：左下十字方向键，右下动作（空格）+ 重开（R）
+// 仅在触屏设备上创建；桌面端不受影响
+function createTouchControls(keys, hooks) {
+  const isTouch = window.matchMedia && window.matchMedia('(pointer: coarse)').matches
+    || 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  if (!isTouch) return null;
+
+  const pad = document.createElement('div');
+  pad.className = 'touch-pad';
+  pad.innerHTML =
+    '<div class="tp-dpad">' +
+      '<button type="button" class="tp-btn tp-up" data-code="ArrowUp" aria-label="向上">▲</button>' +
+      '<button type="button" class="tp-btn tp-left" data-code="ArrowLeft" aria-label="向左">◀</button>' +
+      '<button type="button" class="tp-btn tp-down" data-code="ArrowDown" aria-label="向下">▼</button>' +
+      '<button type="button" class="tp-btn tp-right" data-code="ArrowRight" aria-label="向右">▶</button>' +
+    '</div>' +
+    '<div class="tp-actions">' +
+      '<button type="button" class="tp-btn tp-restart" data-act="restart" aria-label="重开本关">↻</button>' +
+      '<button type="button" class="tp-btn tp-space" data-act="space" aria-label="空格 取食材出餐">空格</button>' +
+    '</div>';
+  document.body.appendChild(pad);
+  document.body.classList.add('has-touch-pad');
+
+  const bind = btn => {
+    const press = on => {
+      if (btn.dataset.code) keys[btn.dataset.code] = on;
+      if (btn.dataset.act === 'space') keys.Space = on;
+      btn.classList.toggle('pressed', on);
+    };
+    const onDown = e => {
+      e.preventDefault();
+      press(true);
+      if (btn.dataset.act === 'space' && hooks.action) hooks.action();
+      if (btn.dataset.act === 'restart' && hooks.restart) hooks.restart();
+    };
+    const onUp = e => {
+      e.preventDefault();
+      btn.classList.remove('pressed');
+      if (btn.dataset.code) keys[btn.dataset.code] = false;
+      if (btn.dataset.act === 'space') {
+        // 延迟两帧再清除，保证快速轻点时引擎轮询能消费到
+        requestAnimationFrame(() => requestAnimationFrame(() => { keys.Space = false; }));
+      }
+    };
+    btn.addEventListener('touchstart', onDown, { passive: false });
+    btn.addEventListener('touchend', onUp, { passive: false });
+    btn.addEventListener('touchcancel', onUp, { passive: false });
+    // 鼠标兜底，方便桌面浏览器调试
+    btn.addEventListener('mousedown', onDown);
+    btn.addEventListener('mouseup', onUp);
+    btn.addEventListener('mouseleave', onUp);
+  };
+  pad.querySelectorAll('.tp-btn').forEach(bind);
+
+  // 手指在方向键区域滑动时，按当前触到的按钮切换方向
+  const dpad = pad.querySelector('.tp-dpad');
+  dpad.addEventListener('touchmove', e => {
+    e.preventDefault();
+    const t = e.changedTouches[0];
+    const el = document.elementFromPoint(t.clientX, t.clientY);
+    dpad.querySelectorAll('.tp-btn').forEach(b => {
+      keys[b.dataset.code] = (b === el);
+      b.classList.toggle('pressed', b === el);
+    });
+  }, { passive: false });
+
+  return pad;
 }

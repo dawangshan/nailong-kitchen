@@ -233,13 +233,28 @@ function registerLevel(cfg) {
     ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
   }
 
-  // ── 开始 / 重来 ──
+  // ── 开始 / 重来（键盘与触屏按钮共用）──
+  function startGame() {
+    state = 'playing';
+    keys.Space = false;
+    newOrder();
+  }
+  function restartGame() {
+    score = 0; timeLeft = cfg.duration; tray = []; floats = [];
+    state = 'playing';
+    keys.Space = false;
+    newOrder();
+    if (hook.reset) hook.reset();
+  }
   window.addEventListener('keydown', e => {
-    if (e.code==='Space' && state==='ready') { state='playing'; newOrder(); }
-    if (e.code==='KeyR' && (state==='won'||state==='lost')) {
-      score=0; timeLeft=cfg.duration; tray=[]; floats=[]; state='playing'; newOrder();
-      if (hook.reset) hook.reset();
-    }
+    if (e.code==='Space' && state==='ready') startGame();
+    if (e.code==='KeyR' && (state==='won'||state==='lost')) restartGame();
+  });
+
+  // 手机端虚拟按键：动作键在 ready 时负责开局，其余情况由 keys.Space 驱动交互
+  createTouchControls(keys, {
+    action() { if (state === 'ready') startGame(); },
+    restart() { if (state === 'won' || state === 'lost') restartGame(); },
   });
 
   requestAnimationFrame(ts => { lastTs = ts; draw(ts); });

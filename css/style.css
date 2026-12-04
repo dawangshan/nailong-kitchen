@@ -45,3 +45,51 @@ canvas { max-width: 100%; border-radius: 20px; }
 .outfit-btn:hover { transform: translateY(-4px); }
 .outfit-btn.active { border-color: var(--yellow-deep); background: #fffbe9; }
 .outfit-btn i { font-style:normal; font-size:13px; font-weight:bold; margin-top:2px; }
+
+/* ── 手机端触屏虚拟按键 ── */
+/* 给页面底部留出按键空间，避免遮挡画布 */
+body.has-touch-pad { padding-bottom: 168px; }
+.touch-pad {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+  display: flex; justify-content: space-between; align-items: flex-end;
+  padding: 8px 20px calc(10px + env(safe-area-inset-bottom));
+  pointer-events: none;
+}
+.touch-pad .tp-btn { pointer-events: auto; }
+.tp-btn {
+  border: none; outline: none;
+  font-family: inherit; font-weight: bold; color: #6b5218;
+  background: rgba(255, 255, 255, .78);
+  box-shadow: 0 4px 12px rgba(120, 80, 10, .28);
+  touch-action: none; user-select: none; -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform .08s, background .08s;
+}
+.tp-btn.pressed { background: var(--yellow); transform: scale(.92); }
+/* 十字方向键 */
+.tp-dpad {
+  display: grid;
+  grid-template-columns: repeat(3, 56px);
+  grid-template-rows: repeat(3, 56px);
+  gap: 6px;
+}
+.tp-dpad .tp-btn { border-radius: 14px; font-size: 18px; }
+.tp-up    { grid-column: 2; grid-row: 1; }
+.tp-left  { grid-column: 1; grid-row: 2; }
+.tp-right { grid-column: 3; grid-row: 2; }
+.tp-down  { grid-column: 2; grid-row: 3; }
+/* 右侧动作键 */
+.tp-actions { display: flex; align-items: center; gap: 12px; }
+.tp-space {
+  width: 88px; height: 88px; border-radius: 50%;
+  background: rgba(255, 216, 61, .92); font-size: 17px;
+}
+.tp-restart {
+  width: 50px; height: 50px; border-radius: 50%; font-size: 19px;
+}
+/* 窄屏手机稍微缩小，避免横向溢出 */
+@media (max-width: 380px) {
+  .tp-dpad { grid-template-columns: repeat(3, 50px); grid-template-rows: repeat(3, 50px); }
+  .tp-space { width: 78px; height: 78px; }
+  body.has-touch-pad { padding-bottom: 152px; }
+}
