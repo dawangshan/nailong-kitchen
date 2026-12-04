@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙厨房 · 第一关 奶龙小食堂</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { background: linear-gradient(180deg,#ffeec2,#ffd98f); margin:0; display:flex; flex-direction:column; align-items:center; }
+  #hud { display:flex; gap:26px; align-items:center; font-size:18px; font-weight:bold; padding:10px; color:var(--ink); }
+  canvas { border-radius:16px; box-shadow:0 8px 24px rgba(150,100,10,.25); }
+  .back { position:fixed; top:12px; left:12px; color:var(--ink); text-decoration:none; font-size:14px; background:#fff8; padding:6px 12px; border-radius:10px; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回首页</a>
+<div id="hud">
+  <span>⏱ <span id="time">90</span>s</span>
+  <span>⭐ <span id="score">0</span></span>
+  <span>📋 <span id="orderName">—</span></span>
+</div>
+<canvas id="game" width="900" height="560"></canvas>
+<script src="../js/nailong.js"></script>
+<script src="../js/engine.js"></script>
+<script>
+registerLevel({
+  levelName: '第一关 · 奶龙小食堂',
+  duration: 90,
+  targetScore: 120,
+  multiServe: true,  // 多食材菜逐样放到出餐口
+  ingredients: [
+    { key:'rice',    label:'米饭', emoji:'🍚' },
+    { key:'egg',     label:'鸡蛋', emoji:'🥚' },
+    { key:'veg',     label:'青菜', emoji:'🥬' },
+    { key:'noodle',  label:'面条', emoji:'🍜' },
+    { key:'soup',    label:'热汤', emoji:'🍲' },
+  ],
+  dishes: [
+    { name:'蛋炒饭',  recipe:['rice','egg'] },
+    { name:'清炒时蔬', recipe:['veg','egg'] },
+    { name:'阳春面',  recipe:['noodle','soup'] },
+    { name:'蔬菜汤面', recipe:['noodle','veg','soup'] },
+  ],
+  stations: [
+    { type:'station', x:120, y:300, w:100, h:100, item:'rice' },
+    { type:'station', x:240, y:300, w:100, h:100, item:'egg' },
+    { type:'station', x:360, y:300, w:100, h:100, item:'veg' },
+    { type:'station', x:480, y:300, w:100, h:100, item:'noodle' },
+    { type:'station', x:600, y:300, w:100, h:100, item:'soup' },
+    { type:'trash',   x:740, y:300, w:80,  h:100 },
+    { type:'serve',   x:740, y:130, w:120, h:110 },
+  ],
+  customerColor: '#8fd3ff',
+});
+</script>
+</body>
+</html>

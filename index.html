@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙厨房 · Nailong Kitchen</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="hub">
+  <canvas id="heroCanvas" width="960" height="300"></canvas>
+  <div class="hero-title">
+    <h1>🍳 奶龙厨房</h1>
+    <p>戴着厨师帽的奶龙今天掌勺！按订单抓食材、组装料理、准时出餐，一步一步闯过关卡吧～</p>
+    <p class="keys">操作：← ↑ → ↓ / WASD 移动 · 空格 取食材 / 出餐 · 丢弃处可丢掉拿错的东西</p>
+  </div>
+  <div class="outfit-row">
+    <span class="outfit-label">主角换装：</span>
+    <button class="outfit-btn" data-o="chef"><canvas width="90" height="90"></canvas><i>厨师帽</i></button>
+    <button class="outfit-btn" data-o="drumstick"><canvas width="90" height="90"></canvas><i>炸鸡腿</i></button>
+    <button class="outfit-btn" data-o="fries"><canvas width="90" height="90"></canvas><i>薯条</i></button>
+    <button class="outfit-btn" data-o="burger"><canvas width="90" height="90"></canvas><i>汉堡</i></button>
+  </div>
+  <div class="levels">
+    <a class="level-card l1" href="level1/index.html">
+      <span class="lv-tag">第一关</span>
+      <h2>奶龙小食堂</h2>
+      <p>4 道家常料理 · 学徒练习<br>熟悉厨房节奏，轻松上手</p>
+    </a>
+    <a class="level-card l2" href="level2/index.html">
+      <span class="lv-tag">第二关</span>
+      <h2>海鲜厨房</h2>
+      <p>8 道海鲜 · 贪吃鼠出没<br>小心！老鼠会偷走你手里的食材</p>
+    </a>
+    <a class="level-card l3" href="level3/index.html">
+      <span class="lv-tag">第三关</span>
+      <h2>奶龙风味街</h2>
+      <p>16 道料理 · 双出餐口<br>地板有油渍会打滑，稳住奶龙！</p>
+    </a>
+  </div>
+  <footer>纯前端 HTML5 游戏 · 可部署到 GitHub Pages · 用键盘玩更顺</footer>
+</div>
+<script src="js/nailong.js"></script>
+<script>
+// 换装选择器：四个小奶龙实时预览，点击选中（记忆到 localStorage）
+document.querySelectorAll('.outfit-btn').forEach(btn => {
+  const c = btn.querySelector('canvas');
+  const octx = c.getContext('2d');
+  const outfit = btn.dataset.o;
+  function loop(t) {
+    octx.clearRect(0,0,90,90);
+    const real = getOutfit();
+    // 临时切换绘制再还原
+    setOutfit(outfit);
+    drawNailong(octx, 45, 84, 0.72, t, outfit==='chef' ? 'fork' : null);
+    setOutfit(real);
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+  btn.addEventListener('click', () => {
+    setOutfit(outfit);
+    document.querySelectorAll('.outfit-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  });
+  if (getOutfit() === outfit) btn.classList.add('active');
+});
+// 首页大头奶龙迎宾动画
+const hc = document.getElementById('heroCanvas');
+const hx = hc.getContext('2d');
+let t0 = 0;
+function heroLoop(t){
+  hx.clearRect(0,0,960,300);
+  // 厨房背景
+  const g = hx.createLinearGradient(0,0,0,300);
+  g.addColorStop(0,'#fff3d6'); g.addColorStop(1,'#ffe3a3');
+  hx.fillStyle = g; hx.fillRect(0,0,960,300);
+  hx.fillStyle = '#f7c977';
+  for(let i=0;i<960;i+=60){ hx.fillRect(i, 250, 34, 8); }
+  // 灶台上的菜
+  hx.font = '34px serif';
+  hx.fillText('🍲', 90, 245); hx.fillText('🍜', 800, 245);
+  hx.fillText('🥬', 190, 245); hx.fillText('🐟', 700, 245);
+  // 跳动的奶龙
+  const bounce = Math.abs(Math.sin(t/400))*14;
+  drawNailong(hx, 480, 235 - bounce, 1.9, t, null);
+  t0=t;
+  requestAnimationFrame(heroLoop);
+}
+requestAnimationFrame(heroLoop);
+</script>
+</body>
+</html>

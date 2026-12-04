@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙厨房 · 第二关 海鲜厨房</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { background: linear-gradient(180deg,#d8f1ff,#a9dcf5); margin:0; display:flex; flex-direction:column; align-items:center; }
+  #hud { display:flex; gap:26px; align-items:center; font-size:18px; font-weight:bold; padding:10px; color:#173a4d; }
+  canvas { border-radius:16px; box-shadow:0 8px 24px rgba(20,90,130,.25); }
+  .back { position:fixed; top:12px; left:12px; color:#173a4d; text-decoration:none; font-size:14px; background:#fff8; padding:6px 12px; border-radius:10px; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回首页</a>
+<div id="hud">
+  <span>⏱ <span id="time">100</span>s</span>
+  <span>⭐ <span id="score">0</span></span>
+  <span>📋 <span id="orderName">—</span></span>
+</div>
+<canvas id="game" width="900" height="560"></canvas>
+<script src="../js/nailong.js"></script>
+<script src="../js/engine.js"></script>
+<script>
+registerLevel({
+  levelName: '第二关 · 海鲜厨房',
+  duration: 100,
+  targetScore: 200,
+  multiServe: true,  // 多步骤菜：逐样放到出餐口
+  ingredients: [
+    { key:'fish',   label:'鲜鱼', emoji:'🐟' },
+    { key:'shrimp', label:'虾',   emoji:'🍤' },
+    { key:'crab',   label:'螃蟹', emoji:'🦀' },
+    { key:'rice',   label:'米饭', emoji:'🍚' },
+    { key:'seaweed',label:'海苔', emoji:'🥬' },
+    { key:'lemon',  label:'柠檬', emoji:'🍋' },
+  ],
+  dishes: [
+    { name:'鲜鱼饭',   recipe:['fish','rice'] },
+    { name:'虾仁炒饭', recipe:['shrimp','rice'] },
+    { name:'蟹肉寿司', recipe:['crab','rice','seaweed'] },
+    { name:'柠檬蒸鱼', recipe:['fish','lemon'] },
+    { name:'海鲜盛宴', recipe:['fish','shrimp','crab'] },
+  ],
+  stations: [
+    { type:'station', x:100, y:310, w:95, h:95, item:'fish' },
+    { type:'station', x:210, y:310, w:95, h:95, item:'shrimp' },
+    { type:'station', x:320, y:310, w:95, h:95, item:'crab' },
+    { type:'station', x:430, y:310, w:95, h:95, item:'rice' },
+    { type:'station', x:540, y:310, w:95, h:95, item:'seaweed' },
+    { type:'station', x:650, y:310, w:95, h:95, item:'lemon' },
+    { type:'trash',   x:790, y:310, w:80, h:95 },
+    { type:'serve',   x:120, y:130, w:120, h:110 },
+  ],
+  customerColor: '#ffd166',
+  perLevel: ({ floatText, getPlayer, stealRandom }) => {
+    // 特色机制：贪吃鼠出没，会从托盘偷走一样食材
+    const mice = [];
+    let spawnCd = 6;
+    return {
+      update(dt) {
+        spawnCd -= dt;
+        if (spawnCd <= 0) {
+          spawnCd = 8 + Math.random()*6;
+          const fromLeft = Math.random() < 0.5;
+          mice.push({ x: fromLeft ? -30 : 930, y: 480, dir: fromLeft ? 1 : -1, stealing:false });
+          floatText('🐭 老鼠来了！小心托盘上的食材！', 450, 200, '#a05a2c');
+        }
+        for (const m of mice) {
+          m.x += m.dir * 60 * dt;
+          const p = getPlayer();
+          if (!m.stealing && Math.abs(m.x-p.x)<34 && Math.abs(m.y-p.y)<30 && stealRandom) {
+            m.stealing = true; stealRandom();
+            floatText('🐭 食材被偷走了一样！', p.x, p.y-90, '#c0392b');
+          }
+        }
+        for (let i=mice.length-1;i>=0;i--) {
+          if (mice[i].x < -50 || mice[i].x > 950) mice.splice(i,1);
+        }
+      },
+      draw(ctx, t) {
+        for (const m of mice) {
+          ctx.font='26px serif'; ctx.textAlign='center';
+          ctx.fillText('🐭', m.x, m.y + (m.stealing? -6:0));
+        }
+      },
+      reset() { mice.length = 0; spawnCd = 6; }
+    };
+  }
+});
+</script>
+</body>
+</html>

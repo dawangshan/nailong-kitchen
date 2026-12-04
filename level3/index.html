@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>奶龙厨房 · 第三关 奶龙风味街</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  body { background: linear-gradient(180deg,#ffe3d0,#ffc2a8); margin:0; display:flex; flex-direction:column; align-items:center; }
+  #hud { display:flex; gap:26px; align-items:center; font-size:18px; font-weight:bold; padding:10px; color:#5a2a15; }
+  canvas { border-radius:16px; box-shadow:0 8px 24px rgba(160,60,20,.25); }
+  .back { position:fixed; top:12px; left:12px; color:#5a2a15; text-decoration:none; font-size:14px; background:#fff8; padding:6px 12px; border-radius:10px; }
+</style>
+</head>
+<body>
+<a class="back" href="../index.html">← 返回首页</a>
+<div id="hud">
+  <span>⏱ <span id="time">110</span>s</span>
+  <span>⭐ <span id="score">0</span></span>
+  <span>📋 <span id="orderName">—</span></span>
+</div>
+<canvas id="game" width="900" height="560"></canvas>
+<script src="../js/nailong.js"></script>
+<script src="../js/engine.js"></script>
+<script>
+registerLevel({
+  levelName: '第三关 · 奶龙风味街',
+  duration: 110,
+  targetScore: 300,
+  multiServe: true,
+  ingredients: [
+    { key:'meat',    label:'烤肉', emoji:'🥩' },
+    { key:'fish',    label:'鲜鱼', emoji:'🐟' },
+    { key:'noodle',  label:'面条', emoji:'🍜' },
+    { key:'rice',    label:'米饭', emoji:'🍚' },
+    { key:'veg',     label:'青菜', emoji:'🥬' },
+    { key:'spice',   label:'辣酱', emoji:'🌶️' },
+    { key:'egg',     label:'鸡蛋', emoji:'🥚' },
+    { key:'tofu',    label:'豆腐', emoji:'🍥' },
+  ],
+  dishes: [
+    { name:'招牌烤肉饭', recipe:['meat','rice','spice'] },
+    { name:'街口鱼面',   recipe:['fish','noodle','veg'] },
+    { name:'温泉蛋面',   recipe:['noodle','egg','veg'] },
+    { name:'辣味豆腐煲', recipe:['tofu','spice','veg'] },
+    { name:'全家福大满贯', recipe:['meat','fish','egg','rice'] },
+    { name:'夜市炒面',   recipe:['noodle','meat','veg','spice'] },
+  ],
+  stations: [
+    { type:'station', x:90,  y:310, w:85, h:90, item:'meat' },
+    { type:'station', x:185, y:310, w:85, h:90, item:'fish' },
+    { type:'station', x:280, y:310, w:85, h:90, item:'noodle' },
+    { type:'station', x:375, y:310, w:85, h:90, item:'rice' },
+    { type:'station', x:470, y:310, w:85, h:90, item:'veg' },
+    { type:'station', x:565, y:310, w:85, h:90, item:'spice' },
+    { type:'station', x:660, y:310, w:85, h:90, item:'egg' },
+    { type:'station', x:755, y:310, w:85, h:90, item:'tofu' },
+    { type:'trash',   x:60,  y:130, w:80, h:90 },
+    { type:'serve',   x:600, y:130, w:120, h:110 },
+    { type:'serve',   x:760, y:130, w:110, h:110 },
+  ],
+  customerColor: '#c58fff',
+  perLevel: ({ floatText, getPlayer, setHeld }) => {
+    // 特色机制：地板油渍打滑 + 双出餐口随机心跳
+    const slicks = [];
+    let slide = 0;
+    return {
+      update(dt) {
+        const p = getPlayer();
+        // 偶尔留下油渍
+        if (Math.random() < dt*0.25) {
+          slicks.push({ x: 100+Math.random()*760, y: 400+Math.random()*120, life: 8 });
+        }
+        for (let i=slicks.length-1;i>=0;i--) { slicks[i].life -= dt; if (slicks[i].life<=0) slicks.splice(i,1); }
+        // 踩到油渍会滑行
+        for (const s of slicks) {
+          if (Math.abs(p.x-s.x)<30 && Math.abs(p.y-s.y)<20) { slide = 0.35; break; }
+        }
+        if (slide > 0) {
+          slide -= dt;
+          p.x += (p.vx||0) * p.speed * 1.6 * dt * 60;
+          p.x = Math.max(40, Math.min(860, p.x));
+        }
+      },
+      draw(ctx, t) {
+        for (const s of slicks) {
+          ctx.globalAlpha = Math.min(0.5, s.life/8*0.7);
+          ctx.fillStyle = '#b98b2f';
+          ctx.beginPath(); ctx.ellipse(s.x, s.y, 26, 12, 0, 0, Math.PI*2); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      },
+      reset() { slicks.length = 0; slide = 0; }
+    };
+  }
+});
+</script>
+</body>
+</html>
